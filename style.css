@@ -250,6 +250,7 @@ footer{border-top:1px solid var(--line)}
 .venue-lookup-results button:hover,.venue-lookup-results button:focus-visible{background:#18333e}
 .venue-lookup .venue-attribution{font-size:.85rem}
 .venue-attribution a{text-decoration:underline}
+.venue-lookup > a{justify-self:start;color:var(--blue);text-decoration:underline}
 .quote-copy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
 .quote-copy-fields p{grid-column:1/-1}
 @media(max-width:480px){.quote-copy-fields{grid-template-columns:1fr}}

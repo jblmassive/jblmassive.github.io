@@ -33,6 +33,7 @@ const basket = document.querySelector('.equipment-basket');
 const items = document.querySelector('#basket-items');
 const status = document.querySelector('#basket-status');
 const total = document.querySelector('#basket-total');
+const totalLabel = basket.querySelector('.basket-total strong');
 const unpriced = document.querySelector('#basket-unpriced');
 const jump = document.querySelector('#basket-jump');
 
@@ -208,14 +209,11 @@ function subtotal() {
   return formatPrice(roundedSubtotal(pence, currentDays()));
 }
 
-function basketAmount(unpricedCount, pricedCount) {
-  if (!unpricedCount) return subtotal();
-  return pricedCount ? subtotal() + ' + items needing a quote' : 'Price on request';
-}
-
 function linePrice(id, quantity) {
   const amount = lineAmount(id, quantity);
-  return amount === null ? 'Price on request' : formatPrice(amount);
+  if (amount !== null) return formatPrice(amount);
+  return currentDays() > 1 && catalogue.get(id).price !== null
+    ? 'Multi-day price to confirm' : 'Price on request';
 }
 
 function renderBasket() {
@@ -223,12 +221,12 @@ function renderBasket() {
   const focusedControl = items.contains(focused) ? focused.getAttribute('aria-label') : null;
   items.replaceChildren();
   let count = 0;
-  let unpricedCount = 0;
+  const unpricedNames = [];
   let pricedCount = 0;
   for (const [index, [id, quantity]] of [...quantities].entries()) {
     const item = catalogue.get(id);
     count += quantity;
-    if (lineAmount(id, quantity) === null) unpricedCount += quantity;
+    if (lineAmount(id, quantity) === null) unpricedNames.push(item.name);
     else pricedCount += quantity;
     const row = document.createElement('li');
     row.className = 'basket-item';
@@ -277,14 +275,16 @@ function renderBasket() {
     row.append(name, controls, price);
     items.append(row);
   }
-  const amount = basketAmount(unpricedCount, pricedCount);
-  status.textContent = count ? count + (count === 1 ? ' item' : ' items') + ' · ' + amount : 'Your basket is empty.';
-  total.textContent = amount;
+  const amount = pricedCount ? subtotal() : '—';
+  status.textContent = count ? count + (count === 1 ? ' item' : ' items') + ' · ' +
+    (pricedCount ? amount + ' estimated' : 'Price to be confirmed') +
+    (unpricedNames.length ? ' · ' + unpricedNames.length + ' pending pricing' : '') : 'Your basket is empty.';
+  totalLabel.textContent = unpricedNames.length ? (pricedCount ? 'Priced items subtotal' : 'Price to be confirmed') : 'Estimated subtotal';
+  total.textContent = count ? amount : '£0.00';
   hireSummary.textContent = hireNote(currentDays(), overnight.value);
   hireSummary.hidden = !hireSummary.textContent;
-  unpriced.hidden = !unpricedCount;
-  unpriced.textContent = unpricedCount + (unpricedCount === 1 ? ' item needs' : ' items need') +
-    ' a tailored quote and ' + (unpricedCount === 1 ? 'is' : 'are') + ' excluded from the £ subtotal.';
+  unpriced.hidden = !unpricedNames.length;
+  unpriced.textContent = unpricedNames.length ? 'Not included: ' + unpricedNames.join(', ') + '. We’ll confirm these prices in the quote.' : '';
   jump.hidden = !count;
   jump.textContent = 'View basket · ' + status.textContent;
   if (focusedControl) {
@@ -308,7 +308,9 @@ export function equipmentReview() {
     return quantity + ' × ' + item.name + ' · ' + linePrice(id, quantity);
   });
   const note = hireNote(currentDays(), overnight.value);
-  const unpricedCount = [...quantities].filter(([id, quantity]) => lineAmount(id, quantity) === null).length;
-  const pricedCount = quantities.size - unpricedCount;
-  return { lines, subtotal: basketAmount(unpricedCount, pricedCount), note: currentDays() > 1 ? note + ' Final estimate rounded up to the next £5.' : note };
+  const unpricedNames = [...quantities].filter(([id, quantity]) => lineAmount(id, quantity) === null)
+    .map(([id]) => catalogue.get(id).name);
+  const pricedCount = quantities.size - unpricedNames.length;
+  const pricingNote = unpricedNames.length ? ' Not included: ' + unpricedNames.join(', ') + '. Prices confirmed in the quote.' : '';
+  return { lines, subtotal: pricedCount ? subtotal() + (unpricedNames.length ? ' for priced items' : '') : 'Price to be confirmed', note: note + pricingNote + (currentDays() > 1 ? ' Final estimate rounded up to the next £5.' : '') };
 }

@@ -31,9 +31,21 @@ const venueAddress = form.elements.namedItem('Venue address');
 const addressButton = document.querySelector('#find-venue-address');
 const addressStatus = document.querySelector('#venue-lookup-status');
 const addressResults = document.querySelector('#venue-lookup-results');
+const googleVenueSearch = document.querySelector('#google-venue-search');
 const addressCache = new Map();
 let lastLookupAt = 0;
 let lookupSequence = 0;
+
+googleVenueSearch.addEventListener('click', event => {
+  const query = venueInput.value.trim();
+  if (!query) {
+    event.preventDefault();
+    venueInput.focus();
+    addressStatus.textContent = 'Enter a venue name first.';
+    return;
+  }
+  googleVenueSearch.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+});
 
 addressButton.addEventListener('click', async () => {
   const query = venueInput.value.trim();
@@ -193,7 +205,8 @@ function showReview(focus = true) {
   const reviewHireNote = document.querySelector('#review-hire-note');
   reviewHireNote.textContent = equipment.note;
   reviewHireNote.hidden = !equipment.note;
-  document.querySelector('#review-subtotal').textContent = equipment.lines.length ? 'Estimated subtotal: ' + equipment.subtotal : '';
+  document.querySelector('#review-subtotal').textContent = equipment.lines.length
+    ? (equipment.subtotal === 'Price to be confirmed' ? equipment.subtotal : 'Estimated subtotal: ' + equipment.subtotal) : '';
   groups.forEach((group) => { group.hidden = true; });
   next.hidden = true;
   review.hidden = false;
