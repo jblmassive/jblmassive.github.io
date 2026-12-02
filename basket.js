@@ -208,6 +208,11 @@ function subtotal() {
   return formatPrice(roundedSubtotal(pence, currentDays()));
 }
 
+function basketAmount(unpricedCount, pricedCount) {
+  if (!unpricedCount) return subtotal();
+  return pricedCount ? subtotal() + ' + items needing a quote' : 'Price on request';
+}
+
 function linePrice(id, quantity) {
   const amount = lineAmount(id, quantity);
   return amount === null ? 'Price on request' : formatPrice(amount);
@@ -218,11 +223,13 @@ function renderBasket() {
   const focusedControl = items.contains(focused) ? focused.getAttribute('aria-label') : null;
   items.replaceChildren();
   let count = 0;
-  let hasUnpriced = false;
+  let unpricedCount = 0;
+  let pricedCount = 0;
   for (const [index, [id, quantity]] of [...quantities].entries()) {
     const item = catalogue.get(id);
     count += quantity;
-    hasUnpriced ||= lineAmount(id, quantity) === null;
+    if (lineAmount(id, quantity) === null) unpricedCount += quantity;
+    else pricedCount += quantity;
     const row = document.createElement('li');
     row.className = 'basket-item';
     const name = document.createElement('strong');
@@ -270,12 +277,14 @@ function renderBasket() {
     row.append(name, controls, price);
     items.append(row);
   }
-  const amount = subtotal();
+  const amount = basketAmount(unpricedCount, pricedCount);
   status.textContent = count ? count + (count === 1 ? ' item' : ' items') + ' · ' + amount : 'Your basket is empty.';
   total.textContent = amount;
   hireSummary.textContent = hireNote(currentDays(), overnight.value);
   hireSummary.hidden = !hireSummary.textContent;
-  unpriced.hidden = !hasUnpriced;
+  unpriced.hidden = !unpricedCount;
+  unpriced.textContent = unpricedCount + (unpricedCount === 1 ? ' item needs' : ' items need') +
+    ' a tailored quote and ' + (unpricedCount === 1 ? 'is' : 'are') + ' excluded from the £ subtotal.';
   jump.hidden = !count;
   jump.textContent = 'View basket · ' + status.textContent;
   if (focusedControl) {
@@ -299,5 +308,7 @@ export function equipmentReview() {
     return quantity + ' × ' + item.name + ' · ' + linePrice(id, quantity);
   });
   const note = hireNote(currentDays(), overnight.value);
-  return { lines, subtotal: subtotal(), note: currentDays() > 1 ? note + ' Final estimate rounded up to the next £5.' : note };
+  const unpricedCount = [...quantities].filter(([id, quantity]) => lineAmount(id, quantity) === null).length;
+  const pricedCount = quantities.size - unpricedCount;
+  return { lines, subtotal: basketAmount(unpricedCount, pricedCount), note: currentDays() > 1 ? note + ' Final estimate rounded up to the next £5.' : note };
 }
