@@ -9,10 +9,21 @@ function parseDate(value) {
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value ? timestamp : NaN;
 }
 
-export function hireDays(first, last) {
-  if (!first && !last) return 1;
-  const days = (parseDate(last) - parseDate(first)) / 86400000 + 1;
-  return Number.isInteger(days) && days >= 1 && days <= 366 ? days : null;
+export function hireDays(first, count) {
+  if (!first && !count) return 1;
+  const days = Number(count);
+  return Number.isFinite(parseDate(first)) && /^\d+$/.test(String(count)) &&
+    Number.isInteger(days) && days >= 1 && days <= 366 ? days : null;
+}
+
+export function collectionDate(first, days) {
+  const start = parseDate(first);
+  if (!Number.isFinite(start) || !Number.isInteger(days) || days < 1 || days > 366) return '';
+  return new Date(start + days * 86400000).toISOString().slice(0, 10);
+}
+
+export function roundedSubtotal(pence, days) {
+  return days > 1 ? Math.ceil(pence / 500) * 500 : pence;
 }
 
 export function estimateLine(id, unitPence, quantity, days, overnight) {

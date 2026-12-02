@@ -1,6 +1,6 @@
 const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
 pricingUrl.search = new URL(import.meta.url).search;
-const { estimateLine, hireDays, hireNote } = await import(pricingUrl);
+const { estimateLine, hireDays, hireNote, collectionDate, roundedSubtotal } = await import(pricingUrl);
 
 const storageKey = 'jbl-equipment-basket';
 const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -39,22 +39,62 @@ const jump = document.querySelector('#basket-jump');
 const hireControls = [...document.querySelectorAll('.basket-hire-dates')].map(panel => ({
   panel,
   firstDay: panel.querySelector('[data-hire-start]'),
-  lastDay: panel.querySelector('[data-hire-end]'),
+  dayCount: panel.querySelector('[data-hire-count]'),
+  collection: panel.querySelector('[data-hire-collection]'),
   overnight: panel.querySelector('[data-hire-overnight]'),
   dateNote: panel.querySelector('[data-hire-date-note]')
 }));
-const { firstDay, lastDay, overnight } = hireControls[0];
+const { firstDay, dayCount, overnight } = hireControls[0];
 const hireSummary = document.querySelector('#basket-hire-note');
 const hireStorageKey = 'jbl-hire-dates';
-let draggedId;
+function startReorder(event, id, row) {
+  if (event.button !== 0 || quantities.size < 2) return;
+  event.preventDefault();
+  const rect = row.getBoundingClientRect();
+  const placeholder = document.createElement('li');
+  placeholder.className = 'basket-drop-placeholder';
+  placeholder.style.height = rect.height + 'px';
+  row.after(placeholder);
+  row.hidden = true;
+  const ghost = row.cloneNode(true);
+  ghost.classList.add('basket-drag-ghost');
+  ghost.hidden = false;
+  ghost.style.width = rect.width + 'px';
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  document.body.append(ghost);
+  const offsetY = event.clientY - rect.top;
+  function move(pointer) {
+    ghost.style.top = pointer.clientY - offsetY + 'px';
+    const candidates = [...items.children].filter(child => child !== row && child !== placeholder);
+    const next = candidates.find(child => pointer.clientY < child.getBoundingClientRect().top + child.getBoundingClientRect().height / 2);
+    if (next) items.insertBefore(placeholder, next);
+    else items.append(placeholder);
+  }
+  function finish(pointer) {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', finish);
+    window.removeEventListener('pointercancel', cancel);
+    const targetIndex = [...items.children].filter(child => child !== row).indexOf(placeholder);
+    ghost.remove();
+    placeholder.remove();
+    row.hidden = false;
+    if (pointer.type !== 'pointercancel') moveItem(id, targetIndex);
+  }
+  function cancel(pointer) { finish(pointer); }
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', cancel);
+}
 
 try {
   const saved = JSON.parse(sessionStorage.getItem(hireStorageKey));
   if (saved) {
     firstDay.value = saved.first;
-    lastDay.value = saved.last;
+    dayCount.value = saved.count ?? (saved.first && saved.last
+      ? String(Math.round((Date.parse(saved.last) - Date.parse(saved.first)) / 86400000) + 1) : '');
     overnight.value = saved.overnight;
-    if (firstDay.value || lastDay.value) {
+    if (firstDay.value || dayCount.value) {
       for (const { panel } of hireControls) panel.open = true;
     }
   }
@@ -63,44 +103,48 @@ try {
 }
 
 export function hireDetails() {
-  if (!firstDay.value && !lastDay.value) return {};
+  if (!firstDay.value && !dayCount.value) return {};
   return {
     'First hire day': firstDay.value,
-    'Last hire day': lastDay.value,
+    'Number of hire days': dayCount.value,
+    'Collection from': collectionDate(firstDay.value, currentDays()),
     'Equipment stays overnight': overnight.value
   };
 }
 
 export function validateHireDates(focus = false) {
-  const valid = hireDays(firstDay.value, lastDay.value) !== null;
+  const valid = hireDays(firstDay.value, dayCount.value) !== null;
   for (const { dateNote } of hireControls) {
-    dateNote.textContent = valid ? '' : 'Enter both hire days in order, for a hire of no more than 366 days.';
+    dateNote.textContent = valid ? '' : 'Enter the first hire day and a number of days from 1 to 366.';
   }
   if (!valid && focus) {
     const visible = hireControls.find(({ panel }) => !panel.closest('[hidden]')) ?? hireControls[0];
     visible.panel.open = true;
-    (visible.firstDay.value ? visible.lastDay : visible.firstDay).focus();
+    (visible.firstDay.value ? visible.dayCount : visible.firstDay).focus();
   }
   return valid;
 }
 
 function currentDays() {
-  return hireDays(firstDay.value, lastDay.value) ?? 1;
+  return hireDays(firstDay.value, dayCount.value) ?? 1;
 }
 
 function syncHireControls() {
   for (const controls of hireControls.slice(1)) {
     controls.firstDay.value = firstDay.value;
-    controls.lastDay.value = lastDay.value;
+    controls.dayCount.value = dayCount.value;
     controls.overnight.value = overnight.value;
   }
+  const collection = hireDays(firstDay.value, dayCount.value) !== null && firstDay.value
+    ? 'Equipment collection from ' + collectionDate(firstDay.value, currentDays()) + '.' : '';
+  for (const controls of hireControls) controls.collection.textContent = collection;
 }
 
 function updateHireDates() {
   syncHireControls();
   try {
     sessionStorage.setItem(hireStorageKey, JSON.stringify({
-      first: firstDay.value, last: lastDay.value, overnight: overnight.value
+      first: firstDay.value, count: dayCount.value, overnight: overnight.value
     }));
   } catch {
     // Keep the current dates in memory.
@@ -110,11 +154,11 @@ function updateHireDates() {
 }
 syncHireControls();
 for (const controls of hireControls) {
-  for (const key of ['firstDay', 'lastDay', 'overnight']) {
+  for (const key of ['firstDay', 'dayCount', 'overnight']) {
     controls[key].addEventListener('input', () => {
       hireControls[0][key].value = controls[key].value;
       updateHireDates();
-      if (firstDay.value || lastDay.value) {
+      if (firstDay.value || dayCount.value) {
         for (const { panel } of hireControls) panel.open = true;
       }
     });
@@ -122,7 +166,7 @@ for (const controls of hireControls) {
 }
 
 export function resetHireDates() {
-  firstDay.value = lastDay.value = '';
+  firstDay.value = dayCount.value = '';
   overnight.value = 'Not sure';
   updateHireDates();
 }
@@ -160,7 +204,8 @@ function lineAmount(id, quantity) {
 }
 
 function subtotal() {
-  return formatPrice([...quantities].reduce((sum, [id, quantity]) => sum + (lineAmount(id, quantity) ?? 0), 0));
+  const pence = [...quantities].reduce((sum, [id, quantity]) => sum + (lineAmount(id, quantity) ?? 0), 0);
+  return formatPrice(roundedSubtotal(pence, currentDays()));
 }
 
 function linePrice(id, quantity) {
@@ -208,22 +253,7 @@ function renderBasket() {
     handle.textContent = '⠿';
     handle.title = 'Drag to reorder';
     handle.setAttribute('aria-hidden', 'true');
-    handle.draggable = true;
-    handle.addEventListener('dragstart', event => {
-      draggedId = id;
-      event.dataTransfer.effectAllowed = 'move';
-      event.dataTransfer.setData('text/plain', id);
-    });
-    handle.addEventListener('dragend', () => { draggedId = null; });
-    row.addEventListener('dragover', event => {
-      if (draggedId) event.preventDefault();
-    });
-    row.addEventListener('drop', event => {
-      if (!draggedId) return;
-      event.preventDefault();
-      moveItem(draggedId, index);
-      draggedId = null;
-    });
+    handle.addEventListener('pointerdown', event => startReorder(event, id, row));
     name.prepend(handle);
     for (const [offset, direction, symbol] of [[-1, 'up', '↑'], [1, 'down', '↓']]) {
       const button = document.createElement('button');
@@ -268,5 +298,6 @@ export function equipmentReview() {
     const item = catalogue.get(id);
     return quantity + ' × ' + item.name + ' · ' + linePrice(id, quantity);
   });
-  return { lines, subtotal: subtotal(), note: hireNote(currentDays(), overnight.value) };
+  const note = hireNote(currentDays(), overnight.value);
+  return { lines, subtotal: subtotal(), note: currentDays() > 1 ? note + ' Final estimate rounded up to the next £5.' : note };
 }

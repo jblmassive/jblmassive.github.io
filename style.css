@@ -345,5 +345,7 @@ section > .software-grid{margin-top:1.25rem}
 .basket-hire-dates{margin-block:1rem}
 .basket-hire-dates summary{cursor:pointer;color:var(--blue);font-weight:700}
 .basket-hire-dates label{display:grid;gap:.3rem;margin-top:.65rem}
-.basket-drag{display:inline-block;margin-right:.45rem;color:var(--blue);cursor:grab}
+.basket-drag{display:inline-block;margin-right:.45rem;color:var(--blue);cursor:grab;touch-action:none;user-select:none;padding:.2rem}
+.basket-drag-ghost{position:fixed;z-index:1000;pointer-events:none;background:var(--bg);border:1px solid var(--blue);border-radius:.35rem;box-shadow:0 12px 30px #0008;opacity:.96;padding:.65rem 1rem}
+.basket-drop-placeholder{border:2px dashed var(--blue);border-radius:.35rem;background:#00ffff12;list-style:none;margin:.2rem 0}
 .basket-controls{flex-wrap:wrap}
