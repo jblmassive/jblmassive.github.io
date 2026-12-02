@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/jbl-logo.png">
 <link rel="stylesheet" href="/style.css?v={{ site.github.build_revision | default: "local" }}">
 {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
-{% if page.section == "production" %}<script type="module" src="/quote.js?v={{ site.github.build_revision | default: "local" }}"></script>{% endif %}
+{% if page.section == "production" %}<meta name="jbl-google-maps-key" content="AIzaSyC_W_723UEGHcWLmV5DOCV3nkUQXZEBCjs"><script type="module" src="/quote.js?v={{ site.github.build_revision | default: "local" }}"></script>{% endif %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

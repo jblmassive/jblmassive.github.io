@@ -32,9 +32,44 @@ const addressButton = document.querySelector('#find-venue-address');
 const addressStatus = document.querySelector('#venue-lookup-status');
 const addressResults = document.querySelector('#venue-lookup-results');
 const googleVenueSearch = document.querySelector('#google-venue-search');
+const googlePlaceSearch = document.querySelector('#google-place-search');
+const googlePlaceWidget = document.querySelector('#google-place-widget');
+const googleMapsKey = document.querySelector('meta[name="jbl-google-maps-key"]')?.content;
 const addressCache = new Map();
 let lastLookupAt = 0;
 let lookupSequence = 0;
+
+if (googleMapsKey) {
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
+    key: googleMapsKey, libraries: 'places', v: 'weekly', loading: 'async', callback: 'jblGooglePlacesReady'
+  });
+  script.async = true;
+  window.jblGooglePlacesReady = async () => {
+    try {
+      const { PlaceAutocompleteElement } = await google.maps.importLibrary('places');
+      const autocomplete = new PlaceAutocompleteElement();
+      autocomplete.includedRegionCodes = ['gb', 'ie'];
+      autocomplete.addEventListener('gmp-select', async ({ placePrediction }) => {
+        try {
+          const place = placePrediction.toPlace();
+          await place.fetchFields({ fields: ['displayName', 'formattedAddress'] });
+          if (place.displayName) venueInput.value = place.displayName.slice(0, 300);
+          if (place.formattedAddress) venueAddress.value = place.formattedAddress.slice(0, 300);
+          addressStatus.textContent = 'Venue selected. Check the details before sending.';
+          updateDraft(enquiryDetails());
+        } catch {
+          addressStatus.textContent = 'Could not load that address. You can enter it manually below.';
+        }
+      });
+      googlePlaceWidget.append(autocomplete);
+      googlePlaceSearch.hidden = false;
+    } catch {
+      // The existing address search and manual field remain available.
+    }
+  };
+  document.head.append(script);
+}
 
 googleVenueSearch.addEventListener('click', event => {
   const query = venueInput.value.trim();

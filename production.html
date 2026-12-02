@@ -219,6 +219,10 @@ section: production
           <label class="date-unconfirmed"><span><input id="date-unconfirmed" type="checkbox"> Date not confirmed</span></label>
           <label><span>Venue or town <span class="required-mark" aria-hidden="true">*</span></span><input name="Venue or town" required></label>
           <div class="wide venue-lookup">
+            <div id="google-place-search" hidden>
+              <span>Search for a venue or address</span>
+              <div id="google-place-widget"></div>
+            </div>
             <button class="button small outline" type="button" id="find-venue-address">Find venue address</button>
             <p id="venue-lookup-status" class="step-description" role="status"></p>
             <ul id="venue-lookup-results" class="venue-lookup-results" aria-label="Matching addresses" hidden></ul>
