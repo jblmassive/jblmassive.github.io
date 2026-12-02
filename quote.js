@@ -64,6 +64,7 @@ if (googleMapsKey) {
       });
       googlePlaceWidget.append(autocomplete);
       googlePlaceSearch.hidden = false;
+      googlePlaceSearch.parentElement.classList.add('google-active');
     } catch {
       // The existing address search and manual field remain available.
     }

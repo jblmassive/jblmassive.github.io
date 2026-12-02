@@ -246,6 +246,7 @@ footer{border-top:1px solid var(--line)}
 .venue-lookup #google-place-search{display:grid;gap:.35rem}
 .venue-lookup #google-place-search[hidden]{display:none}
 .venue-lookup gmp-place-autocomplete{width:100%;color-scheme:light}
+.venue-lookup.google-active > button,.venue-lookup.google-active > a,.venue-lookup.google-active > .venue-attribution{display:none}
 .venue-lookup > button{justify-self:start}
 .venue-lookup-results{list-style:none;margin:0;padding:0;border:1px solid var(--line);max-height:15rem;overflow:auto}
 .venue-lookup-results li + li{border-top:1px solid var(--line)}
