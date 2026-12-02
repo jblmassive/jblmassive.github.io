@@ -218,6 +218,13 @@ section: production
           <label><span>Event date <span class="required-mark" aria-hidden="true">*</span></span><input name="Event date" type="date" required></label>
           <label class="date-unconfirmed"><span><input id="date-unconfirmed" type="checkbox"> Date not confirmed</span></label>
           <label><span>Venue or town <span class="required-mark" aria-hidden="true">*</span></span><input name="Venue or town" required></label>
+          <div class="wide venue-lookup">
+            <button class="button small outline" type="button" id="find-venue-address">Find venue address</button>
+            <p id="venue-lookup-status" class="step-description" role="status"></p>
+            <ul id="venue-lookup-results" class="venue-lookup-results" aria-label="Matching addresses" hidden></ul>
+            <label>Full venue address (optional)<input name="Venue address" autocomplete="street-address" maxlength="300" placeholder="Select a result or enter the address"></label>
+            <p class="venue-attribution">Address search © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+          </div>
           <label><span>Estimated attendance <span class="required-mark" aria-hidden="true">*</span></span><select name="Estimated attendance" required><option value="">Select an option</option><option>Under 50</option><option>50–100</option><option>100–200</option><option>200–500</option><option>500–1,000</option><option>1,000+</option><option>Not sure yet</option></select></label>
         </fieldset>
         <fieldset class="wide enquiry-group">

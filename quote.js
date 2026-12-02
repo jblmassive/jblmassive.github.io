@@ -23,6 +23,67 @@ const draftKey = 'jbl-event-enquiry-draft';
 const eventDate = form.elements.namedItem('Event date');
 const dateUnconfirmed = document.querySelector('#date-unconfirmed');
 const unconfirmedDate = 'Date not confirmed';
+const venueInput = form.elements.namedItem('Venue or town');
+const venueAddress = form.elements.namedItem('Venue address');
+const addressButton = document.querySelector('#find-venue-address');
+const addressStatus = document.querySelector('#venue-lookup-status');
+const addressResults = document.querySelector('#venue-lookup-results');
+const addressCache = new Map();
+let lastLookupAt = 0;
+let lookupSequence = 0;
+
+addressButton.addEventListener('click', async () => {
+  const query = venueInput.value.trim();
+  if (query.length < 3) {
+    addressStatus.textContent = 'Enter at least three characters in Venue or town first.';
+    venueInput.focus();
+    return;
+  }
+  if (Date.now() - lastLookupAt < 1000 && !addressCache.has(query.toLowerCase())) return;
+  const sequence = ++lookupSequence;
+  addressButton.disabled = true;
+  addressStatus.textContent = 'Searching addresses…';
+  addressResults.hidden = true;
+  addressResults.replaceChildren();
+  try {
+    let results = addressCache.get(query.toLowerCase());
+    if (!results) {
+      lastLookupAt = Date.now();
+      const url = new URL('https://nominatim.openstreetmap.org/search');
+      url.search = new URLSearchParams({ q: query, format: 'jsonv2', limit: '5',
+        viewbox: '-11.2,55.6,-5.2,51.3', bounded: '1' }).toString();
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Address search unavailable');
+      results = await response.json();
+      addressCache.set(query.toLowerCase(), results);
+    }
+    if (sequence !== lookupSequence) return;
+    for (const result of results) {
+      const address = String(result.display_name ?? '').slice(0, 300);
+      if (!address) continue;
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = address;
+      button.addEventListener('click', () => {
+        venueAddress.value = address;
+        addressResults.hidden = true;
+        addressStatus.textContent = 'Address selected. Check it before sending.';
+        updateDraft(enquiryDetails());
+      });
+      item.append(button);
+      addressResults.append(item);
+    }
+    addressResults.hidden = !addressResults.children.length;
+    addressStatus.textContent = addressResults.children.length
+      ? 'Choose the matching address, or type it manually below.'
+      : 'No matching address found. You can type it manually below.';
+  } catch {
+    if (sequence === lookupSequence) addressStatus.textContent = 'Address search is unavailable. You can type the address manually below.';
+  } finally {
+    if (sequence === lookupSequence) addressButton.disabled = false;
+  }
+});
 
 function syncDateField() {
   eventDate.disabled = dateUnconfirmed.checked;
