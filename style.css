@@ -248,7 +248,8 @@ footer{border-top:1px solid var(--line)}
 .venue-lookup{display:grid;gap:.65rem}
 .venue-lookup #google-place-search{display:grid;gap:.35rem}
 .venue-lookup #google-place-search[hidden]{display:none}
-.venue-lookup gmp-place-autocomplete{width:100%;color-scheme:light}
+.venue-lookup gmp-place-autocomplete{width:100%;color-scheme:dark;background-color:#000;color:var(--text);border:1px solid #60808f;border-radius:0;font:inherit}
+.venue-lookup gmp-place-autocomplete:focus-within{outline:2px solid var(--yellow);outline-offset:4px}
 .venue-lookup.google-active > button,.venue-lookup.google-active > a,.venue-lookup.google-active > .venue-attribution{display:none}
 .venue-lookup > button{justify-self:start}
 .venue-lookup-results{list-style:none;margin:0;padding:0;border:1px solid var(--line);max-height:15rem;overflow:auto}
