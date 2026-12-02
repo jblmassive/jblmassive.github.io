@@ -22,7 +22,7 @@ try {
   const saved = Object.entries(JSON.parse(localStorage.getItem(storageKey)) ?? {});
   for (const [id, quantity] of saved) {
     if (catalogue.has(id) && Number.isSafeInteger(quantity) && quantity > 0 && quantity <= 99) {
-      quantities.set(id, quantity);
+      quantities.set(id, id === 'delivery' ? 1 : quantity);
     }
   }
 } catch {
@@ -183,7 +183,7 @@ function commitBasket() {
 }
 
 function changeQuantity(id, change) {
-  const quantity = Math.min(99, (quantities.get(id) ?? 0) + change);
+  const quantity = Math.min(id === 'delivery' ? 1 : 99, (quantities.get(id) ?? 0) + change);
   if (quantity > 0) quantities.set(id, quantity);
   else quantities.delete(id);
   commitBasket();
@@ -244,7 +244,7 @@ function renderBasket() {
       button.className = 'button small outline';
       button.textContent = text;
       button.setAttribute('aria-label', label + item.name);
-      button.disabled = change > 0 && quantity === 99;
+      button.disabled = change > 0 && quantity === (id === 'delivery' ? 1 : 99);
       button.addEventListener('click', () => changeQuantity(id, change));
       if (change > 0) {
         const value = document.createElement('span');
