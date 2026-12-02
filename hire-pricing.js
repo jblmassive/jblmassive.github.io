@@ -1,6 +1,6 @@
 const individuallyQuoted = new Set([
   'mk1-full-sound-system-setup', 'mk2-full-sound-system-setup', 'full-diagnostic-advisory',
-  'delivery', 'boom-bus-hire', 'stage-management'
+  'boom-bus-hire', 'stage-management'
 ]);
 
 function parseDate(value) {
@@ -32,6 +32,7 @@ export function roundedSubtotal(pence, days) {
 
 export function estimateLine(id, unitPence, quantity, days, overnight) {
   if (unitPence === null || (days > 1 && individuallyQuoted.has(id))) return null;
+  if (id === 'delivery') return unitPence * quantity;
   const firstDay = unitPence * quantity;
   const additionalDay = overnight === 'Yes' ? Math.round(firstDay * 75 / 100) : firstDay;
   return firstDay + (days - 1) * additionalDay;

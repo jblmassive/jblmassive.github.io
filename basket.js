@@ -312,5 +312,5 @@ export function equipmentReview() {
     .map(([id]) => catalogue.get(id).name);
   const pricedCount = quantities.size - unpricedNames.length;
   const pricingNote = unpricedNames.length ? ' Not included: ' + unpricedNames.join(', ') + '. Prices confirmed in the quote.' : '';
-  return { lines, subtotal: pricedCount ? subtotal() + (unpricedNames.length ? ' for priced items' : '') : 'Price to be confirmed', note: note + pricingNote + (currentDays() > 1 ? ' Final estimate rounded up to the next £5.' : '') };
+  return { lines, subtotal: pricedCount ? subtotal() + (unpricedNames.length ? ' for priced items' : '') : 'Price to be confirmed', note: note + pricingNote };
 }
