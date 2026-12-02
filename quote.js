@@ -238,11 +238,14 @@ function showReview(focus = true) {
     item.textContent = line;
     list.append(item);
   }
+  document.querySelector('#review-price-breakdown').hidden = !equipment.hasDiscount;
+  document.querySelector('#review-full-price').textContent = equipment.fullPrice;
+  document.querySelector('#review-saving').textContent = equipment.saving;
   const reviewHireNote = document.querySelector('#review-hire-note');
   reviewHireNote.textContent = equipment.note;
   reviewHireNote.hidden = !equipment.note;
   document.querySelector('#review-subtotal').textContent = equipment.lines.length
-    ? (equipment.subtotal === 'Price to be confirmed' ? equipment.subtotal : 'Estimated subtotal: ' + equipment.subtotal) : '';
+    ? (equipment.subtotal === 'Price to be confirmed' ? equipment.subtotal : equipment.totalLabel + ': ' + equipment.subtotal) : '';
   groups.forEach((group) => { group.hidden = true; });
   next.hidden = true;
   review.hidden = false;

@@ -37,6 +37,11 @@ export function estimateLine(id, unitPence, quantity, days, overnight) {
   return firstDay + (days - 1) * additionalDay;
 }
 
+export function fullPriceLine(id, unitPence, quantity, days) {
+  if (unitPence === null || (days > 1 && individuallyQuoted.has(id))) return null;
+  return unitPence * quantity * (id === 'delivery' ? 1 : days);
+}
+
 export function hireNote(days, overnight) {
   if (days <= 1) return '';
   return days + ' hire days. Day one at full rate, then 75% per additional day on equipment and packages. Miscellaneous services and equipment repairs are quoted separately; delivery is charged once.';

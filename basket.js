@@ -1,6 +1,6 @@
 const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
 pricingUrl.search = new URL(import.meta.url).search;
-const { estimateLine, hireDays, hireNote, collectionDate, roundedSubtotal, displayDate } = await import(pricingUrl);
+const { estimateLine, fullPriceLine, hireDays, hireNote, collectionDate, roundedSubtotal, displayDate } = await import(pricingUrl);
 
 const storageKey = 'jbl-equipment-basket';
 const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -34,6 +34,9 @@ const items = document.querySelector('#basket-items');
 const status = document.querySelector('#basket-status');
 const total = document.querySelector('#basket-total');
 const totalLabel = basket.querySelector('.basket-total strong');
+const priceBreakdown = document.querySelector('#basket-price-breakdown');
+const fullPrice = document.querySelector('#basket-full-price');
+const saving = document.querySelector('#basket-saving');
 const unpriced = document.querySelector('#basket-unpriced');
 const jump = document.querySelector('#basket-jump');
 
@@ -180,14 +183,29 @@ function lineAmount(id, quantity) {
   return estimateLine(id, catalogue.get(id).price, quantity, currentDays(), overnight.value);
 }
 
-function subtotal() {
-  const pence = [...quantities].reduce((sum, [id, quantity]) => sum + (lineAmount(id, quantity) ?? 0), 0);
-  return formatPrice(roundedSubtotal(pence, currentDays()));
+function pricingTotals() {
+  let full = 0;
+  let discounted = 0;
+  let pricedCount = 0;
+  let hasDiscount = false;
+  for (const [id, quantity] of quantities) {
+    const amount = lineAmount(id, quantity);
+    if (amount === null) continue;
+    full += fullPriceLine(id, catalogue.get(id).price, quantity, currentDays());
+    discounted += amount;
+    pricedCount++;
+    if (currentDays() > 1 && id !== 'delivery') hasDiscount = true;
+  }
+  const final = roundedSubtotal(discounted, currentDays());
+  return { full, final, saving: full - final, pricedCount, hasDiscount };
 }
 
 function linePrice(id, quantity) {
-  const amount = lineAmount(id, quantity);
-  if (amount !== null) return formatPrice(amount);
+  const days = currentDays();
+  const amount = days > 1
+    ? fullPriceLine(id, catalogue.get(id).price, quantity, days)
+    : lineAmount(id, quantity);
+  if (amount !== null) return formatPrice(amount) + (days > 1 && id !== 'delivery' ? ' full price' : '');
   return currentDays() > 1 && catalogue.get(id).price !== null
     ? 'Multi-day price to confirm' : 'Price on request';
 }
@@ -198,12 +216,11 @@ function renderBasket() {
   items.replaceChildren();
   let count = 0;
   const unpricedNames = [];
-  let pricedCount = 0;
+  const pricing = pricingTotals();
   for (const [index, [id, quantity]] of [...quantities].entries()) {
     const item = catalogue.get(id);
     count += quantity;
     if (lineAmount(id, quantity) === null) unpricedNames.push(item.name);
-    else pricedCount += quantity;
     const row = document.createElement('li');
     row.className = 'basket-item';
     const name = document.createElement('strong');
@@ -251,12 +268,15 @@ function renderBasket() {
     row.append(name, controls, price);
     items.append(row);
   }
-  const amount = pricedCount ? subtotal() : '—';
+  const amount = pricing.pricedCount ? formatPrice(pricing.final) : '—';
   status.textContent = count ? count + (count === 1 ? ' item' : ' items') + ' · ' +
-    (pricedCount ? amount + ' estimated' : 'Price to be confirmed') +
+    (pricing.pricedCount ? amount + ' estimated' : 'Price to be confirmed') +
     (unpricedNames.length ? ' · ' + unpricedNames.length + ' pending pricing' : '') : 'Your basket is empty.';
-  totalLabel.textContent = unpricedNames.length ? (pricedCount ? 'Priced items subtotal' : 'Price to be confirmed') : 'Estimated subtotal';
+  totalLabel.textContent = unpricedNames.length ? (pricing.pricedCount ? 'Estimated total for priced items' : 'Price to be confirmed') : 'Estimated quote total';
   total.textContent = count ? amount : '£0.00';
+  priceBreakdown.hidden = !pricing.hasDiscount;
+  fullPrice.textContent = formatPrice(pricing.full);
+  saving.textContent = '−' + formatPrice(pricing.saving);
   hireSummary.textContent = hireNote(currentDays(), overnight.value);
   hireSummary.hidden = !hireSummary.textContent;
   unpriced.hidden = !unpricedNames.length;
@@ -286,7 +306,15 @@ export function equipmentReview() {
   const note = hireNote(currentDays(), overnight.value);
   const unpricedNames = [...quantities].filter(([id, quantity]) => lineAmount(id, quantity) === null)
     .map(([id]) => catalogue.get(id).name);
-  const pricedCount = quantities.size - unpricedNames.length;
+  const pricing = pricingTotals();
   const pricingNote = unpricedNames.length ? ' Not included: ' + unpricedNames.join(', ') + '. Prices confirmed in the quote.' : '';
-  return { lines, subtotal: pricedCount ? subtotal() + (unpricedNames.length ? ' for priced items' : '') : 'Price to be confirmed', note: note + pricingNote };
+  return {
+    lines,
+    subtotal: pricing.pricedCount ? formatPrice(pricing.final) : 'Price to be confirmed',
+    totalLabel: unpricedNames.length ? 'Estimated total for priced items' : 'Estimated quote total',
+    fullPrice: formatPrice(pricing.full),
+    saving: '−' + formatPrice(pricing.saving),
+    hasDiscount: pricing.hasDiscount,
+    note: note + pricingNote
+  };
 }

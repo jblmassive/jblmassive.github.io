@@ -233,6 +233,9 @@ footer{border-top:1px solid var(--line)}
 .basket-item[hidden]{display:none}
 .basket-controls,.basket-total{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .basket-total{justify-content:space-between;color:var(--yellow)}
+.price-breakdown{border-top:1px solid var(--line);padding-top:.55rem;font-variant-numeric:tabular-nums}
+.price-breakdown p{display:flex;justify-content:space-between;gap:1rem;margin:.25rem 0;color:var(--muted)}
+.price-breakdown strong{color:var(--text);font-weight:600}
 .basket-controls button:disabled{opacity:.5;cursor:default}
 @media(max-width:760px){
   .catalogue-layout{grid-template-columns:1fr}
