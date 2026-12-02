@@ -37,15 +37,11 @@ const totalLabel = basket.querySelector('.basket-total strong');
 const unpriced = document.querySelector('#basket-unpriced');
 const jump = document.querySelector('#basket-jump');
 
-const hireControls = [...document.querySelectorAll('.basket-hire-dates')].map(panel => ({
-  panel,
-  firstDay: panel.querySelector('[data-hire-start]'),
-  dayCount: panel.querySelector('[data-hire-count]'),
-  collection: panel.querySelector('[data-hire-collection]'),
-  overnight: panel.querySelector('[data-hire-overnight]'),
-  dateNote: panel.querySelector('[data-hire-date-note]')
-}));
-const { firstDay, dayCount, overnight } = hireControls[0];
+const hirePanel = document.querySelector('.basket-hire-dates');
+const dayCount = hirePanel.querySelector('[data-hire-count]');
+const dateNote = hirePanel.querySelector('[data-hire-date-note]');
+const firstDay = document.querySelector('[data-hire-start]');
+const overnight = document.querySelector('[data-hire-overnight]');
 const hireSummary = document.querySelector('#basket-hire-note');
 const hireStorageKey = 'jbl-hire-dates';
 function startReorder(event, id, row) {
@@ -93,35 +89,29 @@ try {
   if (saved) {
     firstDay.value = saved.first;
     dayCount.value = saved.count ?? (saved.first && saved.last
-      ? String(Math.round((Date.parse(saved.last) - Date.parse(saved.first)) / 86400000) + 1) : '');
-    overnight.value = saved.overnight;
-    if (firstDay.value || dayCount.value) {
-      for (const { panel } of hireControls) panel.open = true;
-    }
+      ? String(Math.round((Date.parse(saved.last) - Date.parse(saved.first)) / 86400000) + 1) : '1');
+    overnight.value = saved.overnight || 'Not sure';
+    if (Number(dayCount.value) > 1) hirePanel.open = true;
   }
 } catch {
   // Dates remain editable when session storage is unavailable.
 }
 
 export function hireDetails() {
-  if (!firstDay.value && !dayCount.value) return {};
   return {
     'First hire day': firstDay.value,
     'Number of hire days': dayCount.value,
-    'Collection from': collectionDate(firstDay.value, currentDays()),
+    'Collection from': firstDay.value ? collectionDate(firstDay.value, currentDays()) : '',
     'Equipment stays overnight': overnight.value
   };
 }
 
 export function validateHireDates(focus = false) {
   const valid = hireDays(firstDay.value, dayCount.value) !== null;
-  for (const { dateNote } of hireControls) {
-    dateNote.textContent = valid ? '' : 'Enter the first hire day and a number of days from 1 to 366.';
-  }
+  dateNote.textContent = valid ? '' : 'Enter a number of hire days from 1 to 366.';
   if (!valid && focus) {
-    const visible = hireControls.find(({ panel }) => !panel.closest('[hidden]')) ?? hireControls[0];
-    visible.panel.open = true;
-    (visible.firstDay.value ? visible.dayCount : visible.firstDay).focus();
+    hirePanel.open = true;
+    dayCount.focus();
   }
   return valid;
 }
@@ -131,14 +121,9 @@ function currentDays() {
 }
 
 function syncHireControls() {
-  for (const controls of hireControls.slice(1)) {
-    controls.firstDay.value = firstDay.value;
-    controls.dayCount.value = dayCount.value;
-    controls.overnight.value = overnight.value;
-  }
   const collection = hireDays(firstDay.value, dayCount.value) !== null && firstDay.value
     ? 'Equipment collection from ' + displayDate(collectionDate(firstDay.value, currentDays())) + '.' : '';
-  for (const controls of hireControls) controls.collection.textContent = collection;
+  document.querySelector('[data-hire-collection]').textContent = collection;
 }
 
 function updateHireDates() {
@@ -154,20 +139,11 @@ function updateHireDates() {
   renderBasket();
 }
 syncHireControls();
-for (const controls of hireControls) {
-  for (const key of ['firstDay', 'dayCount', 'overnight']) {
-    controls[key].addEventListener('input', () => {
-      hireControls[0][key].value = controls[key].value;
-      updateHireDates();
-      if (firstDay.value || dayCount.value) {
-        for (const { panel } of hireControls) panel.open = true;
-      }
-    });
-  }
-}
+for (const control of [firstDay, dayCount, overnight]) control.addEventListener('input', updateHireDates);
 
 export function resetHireDates() {
-  firstDay.value = dayCount.value = '';
+  firstDay.value = '';
+  dayCount.value = '1';
   overnight.value = 'Not sure';
   updateHireDates();
 }

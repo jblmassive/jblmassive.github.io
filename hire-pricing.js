@@ -1,6 +1,5 @@
 const individuallyQuoted = new Set([
-  'mk1-full-sound-system-setup', 'mk2-full-sound-system-setup', 'full-diagnostic-advisory',
-  'boom-bus-hire', 'stage-management'
+  'full-diagnostic-advisory', 'boom-bus-hire', 'stage-management'
 ]);
 
 function parseDate(value) {
@@ -12,7 +11,7 @@ function parseDate(value) {
 export function hireDays(first, count) {
   if (!first && !count) return 1;
   const days = Number(count);
-  return Number.isFinite(parseDate(first)) && /^\d+$/.test(String(count)) &&
+  return (!first || Number.isFinite(parseDate(first))) && /^\d+$/.test(String(count)) &&
     Number.isInteger(days) && days >= 1 && days <= 366 ? days : null;
 }
 
@@ -34,14 +33,11 @@ export function estimateLine(id, unitPence, quantity, days, overnight) {
   if (unitPence === null || (days > 1 && individuallyQuoted.has(id))) return null;
   if (id === 'delivery') return unitPence * quantity;
   const firstDay = unitPence * quantity;
-  const additionalDay = overnight === 'Yes' ? Math.round(firstDay * 75 / 100) : firstDay;
+  const additionalDay = Math.round(firstDay * 75 / 100);
   return firstDay + (days - 1) * additionalDay;
 }
 
 export function hireNote(days, overnight) {
   if (days <= 1) return '';
-  const rate = overnight === 'Yes'
-    ? 'Day one at full rate, then 75% per additional day on eligible equipment.'
-    : 'Full equipment rate shown for each day until overnight storage is confirmed.';
-  return days + ' hire days. ' + rate + ' Setup-inclusive packages and services are quoted separately.';
+  return days + ' hire days. Day one at full rate, then 75% per additional day on equipment and packages. Miscellaneous services and equipment repairs are quoted separately; delivery is charged once.';
 }

@@ -197,7 +197,11 @@ section: production
       <aside id="equipment-basket" class="equipment-basket" aria-labelledby="basket-title" hidden>
         <h3 id="basket-title">Equipment basket</h3>
         <p id="basket-status" role="status">Your basket is empty.</p>
-        {% include hire-dates.html %}
+        <details class="basket-hire-dates">
+          <summary>Hire duration</summary>
+          <label>Number of hire days<input type="number" min="1" max="366" step="1" inputmode="numeric" value="1" data-hire-count></label>
+          <p data-hire-date-note class="step-description" role="status"></p>
+        </details>
         <ul id="basket-items" class="hire-items"></ul>
         <p id="basket-unpriced" hidden>Items marked “Price on request” are excluded from the subtotal.</p>
         <p class="basket-total"><strong>Estimated subtotal</strong> <strong id="basket-total">£0.00</strong></p>
@@ -233,8 +237,12 @@ section: production
           <label><span>Estimated attendance <span class="required-mark" aria-hidden="true">*</span></span><select name="Estimated attendance" required><option value="">Select an option</option><option>Under 50</option><option>50–100</option><option>100–200</option><option>200–500</option><option>500–1,000</option><option>1,000+</option><option>Not sure yet</option></select></label>
         </fieldset>
         <fieldset class="wide enquiry-group">
-          <legend>Hire dates</legend>
-          {% include hire-dates.html %}
+          <legend>Hire dates and storage</legend>
+          <label>First hire day (if known) <span class="date-format">Day / month / year</span><input type="date" lang="en-GB" data-hire-start></label>
+          <label>Can the equipment stay securely on site overnight?
+            <select data-hire-overnight><option>Not sure</option><option>Yes</option><option>No</option></select>
+          </label>
+          <p data-hire-collection class="step-description" role="status"></p>
         </fieldset>
         <fieldset class="wide enquiry-group">
           <legend>Contact details</legend>
