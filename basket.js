@@ -1,6 +1,6 @@
 const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
 pricingUrl.search = new URL(import.meta.url).search;
-const { estimateLine, hireDays, hireNote, collectionDate, roundedSubtotal } = await import(pricingUrl);
+const { estimateLine, hireDays, hireNote, collectionDate, roundedSubtotal, displayDate } = await import(pricingUrl);
 
 const storageKey = 'jbl-equipment-basket';
 const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -136,7 +136,7 @@ function syncHireControls() {
     controls.overnight.value = overnight.value;
   }
   const collection = hireDays(firstDay.value, dayCount.value) !== null && firstDay.value
-    ? 'Equipment collection from ' + collectionDate(firstDay.value, currentDays()) + '.' : '';
+    ? 'Equipment collection from ' + displayDate(collectionDate(firstDay.value, currentDays())) + '.' : '';
   for (const controls of hireControls) controls.collection.textContent = collection;
 }
 

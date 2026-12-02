@@ -22,6 +22,10 @@ export function collectionDate(first, days) {
   return new Date(start + days * 86400000).toISOString().slice(0, 10);
 }
 
+export function displayDate(value) {
+  return Number.isFinite(parseDate(value)) ? value.slice(8, 10) + '/' + value.slice(5, 7) + '/' + value.slice(0, 4) : value;
+}
+
 export function roundedSubtotal(pence, days) {
   return days > 1 ? Math.ceil(pence / 500) * 500 : pence;
 }

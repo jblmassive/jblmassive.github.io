@@ -2,6 +2,9 @@
 const basketUrl = new URL('./basket.js', import.meta.url);
 basketUrl.search = new URL(import.meta.url).search;
 const { equipmentSelection, equipmentReview, hireDetails, validateHireDates, resetHireDates } = await import(basketUrl);
+const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
+pricingUrl.search = new URL(import.meta.url).search;
+const { displayDate } = await import(pricingUrl);
 const retryMessage = 'Your enquiry could not be sent. Please try again.';
 
 const form = document.querySelector('#quote-form');
@@ -175,7 +178,7 @@ function showReview(focus = true) {
     const label = document.createElement('dt');
     const value = document.createElement('dd');
     label.textContent = field;
-    value.textContent = answer;
+    value.textContent = ['Event date', 'First hire day', 'Collection from'].includes(field) ? displayDate(answer) : answer;
     eventDetails.append(label, value);
   }
   incomplete.hidden = form.checkValidity();
