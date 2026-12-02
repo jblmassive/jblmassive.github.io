@@ -341,3 +341,9 @@ section > .software-grid{margin-top:1.25rem}
 @media(max-width:650px){
   .software-grid{grid-template-columns:1fr}
 }
+
+.basket-hire-dates{margin-block:1rem}
+.basket-hire-dates summary{cursor:pointer;color:var(--blue);font-weight:700}
+.basket-hire-dates label{display:grid;gap:.3rem;margin-top:.65rem}
+.basket-drag{display:inline-block;margin-right:.45rem;color:var(--blue);cursor:grab}
+.basket-controls{flex-wrap:wrap}

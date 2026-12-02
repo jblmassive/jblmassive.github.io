@@ -1,3 +1,7 @@
+const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
+pricingUrl.search = new URL(import.meta.url).search;
+const { estimateLine, hireDays, hireNote } = await import(pricingUrl);
+
 const storageKey = 'jbl-equipment-basket';
 const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const formatPrice = (pence) => money.format(pence / 100);
@@ -32,10 +36,69 @@ const total = document.querySelector('#basket-total');
 const unpriced = document.querySelector('#basket-unpriced');
 const jump = document.querySelector('#basket-jump');
 
-function changeQuantity(id, change) {
-  const quantity = Math.min(99, (quantities.get(id) ?? 0) + change);
-  if (quantity > 0) quantities.set(id, quantity);
-  else quantities.delete(id);
+const firstDay = document.querySelector('#hire-start');
+const lastDay = document.querySelector('#hire-end');
+const overnight = document.querySelector('#hire-overnight');
+const dateNote = document.querySelector('#hire-date-note');
+const hireSummary = document.querySelector('#basket-hire-note');
+const hireStorageKey = 'jbl-hire-dates';
+let draggedId;
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem(hireStorageKey));
+  if (saved) {
+    firstDay.value = saved.first;
+    lastDay.value = saved.last;
+    overnight.value = saved.overnight;
+    if (firstDay.value || lastDay.value) firstDay.closest('details').open = true;
+  }
+} catch {
+  // Dates remain editable when session storage is unavailable.
+}
+
+export function hireDetails() {
+  if (!firstDay.value && !lastDay.value) return {};
+  return {
+    'First hire day': firstDay.value,
+    'Last hire day': lastDay.value,
+    'Equipment stays overnight': overnight.value
+  };
+}
+
+export function validateHireDates(focus = false) {
+  const valid = hireDays(firstDay.value, lastDay.value) !== null;
+  dateNote.textContent = valid ? '' : 'Enter both hire days in order, up to 366 days apart.';
+  if (!valid && focus) {
+    firstDay.closest('details').open = true;
+    (firstDay.value ? lastDay : firstDay).focus();
+  }
+  return valid;
+}
+
+function currentDays() {
+  return hireDays(firstDay.value, lastDay.value) ?? 1;
+}
+
+function updateHireDates() {
+  try {
+    sessionStorage.setItem(hireStorageKey, JSON.stringify({
+      first: firstDay.value, last: lastDay.value, overnight: overnight.value
+    }));
+  } catch {
+    // Keep the current dates in memory.
+  }
+  validateHireDates();
+  renderBasket();
+}
+for (const field of [firstDay, lastDay, overnight]) field.addEventListener('input', updateHireDates);
+
+export function resetHireDates() {
+  firstDay.value = lastDay.value = '';
+  overnight.value = 'Not sure';
+  updateHireDates();
+}
+
+function commitBasket() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)));
   } catch {
@@ -45,14 +108,35 @@ function changeQuantity(id, change) {
   basket.dispatchEvent(new Event('basketchange', { bubbles: true }));
 }
 
-function subtotal() {
-  let amount = 0;
-  for (const [id, quantity] of quantities) amount += (catalogue.get(id).price ?? 0) * quantity;
-  return formatPrice(amount);
+function changeQuantity(id, change) {
+  const quantity = Math.min(99, (quantities.get(id) ?? 0) + change);
+  if (quantity > 0) quantities.set(id, quantity);
+  else quantities.delete(id);
+  commitBasket();
 }
 
-function linePrice(item, quantity) {
-  return item.price === null ? 'Price on request' : formatPrice(item.price * quantity);
+function moveItem(id, targetIndex) {
+  const ordered = [...quantities];
+  const index = ordered.findIndex(([key]) => key === id);
+  if (index < 0 || targetIndex < 0 || targetIndex >= ordered.length || index === targetIndex) return;
+  const [entry] = ordered.splice(index, 1);
+  ordered.splice(targetIndex, 0, entry);
+  quantities.clear();
+  for (const [key, quantity] of ordered) quantities.set(key, quantity);
+  commitBasket();
+}
+
+function lineAmount(id, quantity) {
+  return estimateLine(id, catalogue.get(id).price, quantity, currentDays(), overnight.value);
+}
+
+function subtotal() {
+  return formatPrice([...quantities].reduce((sum, [id, quantity]) => sum + (lineAmount(id, quantity) ?? 0), 0));
+}
+
+function linePrice(id, quantity) {
+  const amount = lineAmount(id, quantity);
+  return amount === null ? 'Price on request' : formatPrice(amount);
 }
 
 function renderBasket() {
@@ -61,10 +145,10 @@ function renderBasket() {
   items.replaceChildren();
   let count = 0;
   let hasUnpriced = false;
-  for (const [id, quantity] of quantities) {
+  for (const [index, [id, quantity]] of [...quantities].entries()) {
     const item = catalogue.get(id);
     count += quantity;
-    hasUnpriced ||= item.price === null;
+    hasUnpriced ||= lineAmount(id, quantity) === null;
     const row = document.createElement('li');
     row.className = 'basket-item';
     const name = document.createElement('strong');
@@ -90,14 +174,48 @@ function renderBasket() {
       }
       controls.append(button);
     }
+    const handle = document.createElement('span');
+    handle.className = 'basket-drag';
+    handle.textContent = '⠿';
+    handle.title = 'Drag to reorder';
+    handle.setAttribute('aria-hidden', 'true');
+    handle.draggable = true;
+    handle.addEventListener('dragstart', event => {
+      draggedId = id;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', id);
+    });
+    handle.addEventListener('dragend', () => { draggedId = null; });
+    row.addEventListener('dragover', event => {
+      if (draggedId) event.preventDefault();
+    });
+    row.addEventListener('drop', event => {
+      if (!draggedId) return;
+      event.preventDefault();
+      moveItem(draggedId, index);
+      draggedId = null;
+    });
+    name.prepend(handle);
+    for (const [offset, direction, symbol] of [[-1, 'up', '↑'], [1, 'down', '↓']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button small outline';
+      button.textContent = symbol;
+      button.setAttribute('aria-label', 'Move ' + item.name + ' ' + direction);
+      button.disabled = index + offset < 0 || index + offset >= quantities.size;
+      button.addEventListener('click', () => moveItem(id, index + offset));
+      controls.append(button);
+    }
     const price = document.createElement('span');
-    price.textContent = linePrice(item, quantity);
+    price.textContent = linePrice(id, quantity);
     row.append(name, controls, price);
     items.append(row);
   }
   const amount = subtotal();
   status.textContent = count ? count + (count === 1 ? ' item' : ' items') + ' · ' + amount : 'Your basket is empty.';
   total.textContent = amount;
+  hireSummary.textContent = hireNote(currentDays(), overnight.value);
+  hireSummary.hidden = !hireSummary.textContent;
   unpriced.hidden = !hasUnpriced;
   jump.hidden = !count;
   jump.textContent = 'View basket · ' + status.textContent;
@@ -119,7 +237,7 @@ export function equipmentSelection() {
 export function equipmentReview() {
   const lines = Array.from(quantities, ([id, quantity]) => {
     const item = catalogue.get(id);
-    return quantity + ' × ' + item.name + ' · ' + linePrice(item, quantity);
+    return quantity + ' × ' + item.name + ' · ' + linePrice(id, quantity);
   });
-  return { lines, subtotal: subtotal() };
+  return { lines, subtotal: subtotal(), note: hireNote(currentDays(), overnight.value) };
 }

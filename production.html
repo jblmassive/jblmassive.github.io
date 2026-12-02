@@ -197,9 +197,19 @@ section: production
       <aside id="equipment-basket" class="equipment-basket" aria-labelledby="basket-title" hidden>
         <h3 id="basket-title">Equipment basket</h3>
         <p id="basket-status" role="status">Your basket is empty.</p>
+        <details class="basket-hire-dates">
+          <summary>Multi-day hire</summary>
+          <label>First hire day<input type="date" id="hire-start"></label>
+          <label>Last hire day<input type="date" id="hire-end"></label>
+          <label>Can the equipment stay securely on site overnight?
+            <select id="hire-overnight"><option>Not sure</option><option>Yes</option><option>No</option></select>
+          </label>
+          <p id="hire-date-note" class="step-description" role="status"></p>
+        </details>
         <ul id="basket-items" class="hire-items"></ul>
         <p id="basket-unpriced" hidden>Items marked “Price on request” are excluded from the subtotal.</p>
         <p class="basket-total"><strong>Estimated subtotal</strong> <strong id="basket-total">£0.00</strong></p>
+        <p id="basket-hire-note" class="step-description" hidden></p>
         <p class="step-description">Subject to availability and final quote.</p>
         <a class="button small" href="#quote">Continue to event details</a>
       </aside>
@@ -249,6 +259,7 @@ section: production
           <h4>Equipment basket</h4>
           <ul id="review-equipment"></ul>
           <p id="review-subtotal"></p>
+          <p id="review-hire-note" class="step-description" hidden></p>
           <p class="step-description">This is an enquiry only. Prices may change once we confirm availability and review your event details. We’ll confirm your booking separately.</p>
           <div class="actions">
             <button class="button outline" type="button" id="edit-enquiry">Edit event details</button>

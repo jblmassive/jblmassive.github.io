@@ -1,7 +1,7 @@
 // Keep the imported module on the same deployment revision as this script.
 const basketUrl = new URL('./basket.js', import.meta.url);
 basketUrl.search = new URL(import.meta.url).search;
-const { equipmentSelection, equipmentReview } = await import(basketUrl);
+const { equipmentSelection, equipmentReview, hireDetails, validateHireDates, resetHireDates } = await import(basketUrl);
 const retryMessage = 'Your enquiry could not be sent. Please try again.';
 
 const form = document.querySelector('#quote-form');
@@ -31,7 +31,7 @@ function syncDateField() {
 function enquiryDetails() {
   const details = Object.fromEntries(new FormData(form));
   if (dateUnconfirmed.checked) details['Event date'] = unconfirmedDate;
-  return details;
+  return { ...details, ...hireDetails() };
 }
 
 
@@ -123,6 +123,9 @@ function showReview(focus = true) {
     item.textContent = line;
     list.append(item);
   }
+  const reviewHireNote = document.querySelector('#review-hire-note');
+  reviewHireNote.textContent = equipment.note;
+  reviewHireNote.hidden = !equipment.note;
   document.querySelector('#review-subtotal').textContent = equipment.lines.length ? 'Estimated subtotal: ' + equipment.subtotal : '';
   groups.forEach((group) => { group.hidden = true; });
   next.hidden = true;
@@ -174,6 +177,12 @@ form.addEventListener('submit', async (event) => {
     form.reportValidity();
     return;
   }
+  if (!validateHireDates()) {
+    history.replaceState(null, '', '#equipment-basket');
+    showStepFromHash(false);
+    validateHireDates(true);
+    return;
+  }
   const details = enquiryDetails();
   const items = equipmentSelection();
   const payload = JSON.stringify({ details, items });
@@ -201,6 +210,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
     form.reset();
+    resetHireDates();
     syncDateField();
     updateDraft(null);
     activate(3);
