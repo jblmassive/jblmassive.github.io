@@ -229,6 +229,7 @@ footer{border-top:1px solid var(--line)}
 .equipment-basket{position:sticky;top:1rem;padding:1rem}
 .equipment-basket > * + *{margin-top:.65rem}
 .basket-item{display:grid;gap:.4rem;padding-inline:0}
+.basket-item[hidden]{display:none}
 .basket-controls,.basket-total{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .basket-total{justify-content:space-between;color:var(--yellow)}
 .basket-controls button:disabled{opacity:.5;cursor:default}
