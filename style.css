@@ -249,6 +249,9 @@ footer{border-top:1px solid var(--line)}
 .venue-lookup-results button:hover,.venue-lookup-results button:focus-visible{background:#18333e}
 .venue-lookup .venue-attribution{font-size:.85rem}
 .venue-attribution a{text-decoration:underline}
+.quote-copy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.quote-copy-fields p{grid-column:1/-1}
+@media(max-width:480px){.quote-copy-fields{grid-template-columns:1fr}}
 .enquiry-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .enquiry-choices label{display:flex;align-items:flex-start;gap:.45rem;font-weight:400}
 .enquiry-choices input{width:1rem;height:1rem;flex:none;margin:.1rem 0 0;accent-color:var(--yellow)}
