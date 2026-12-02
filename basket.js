@@ -151,6 +151,11 @@ export function resetHireDates() {
   updateHireDates();
 }
 
+export function clearBasket() {
+  quantities.clear();
+  commitBasket();
+}
+
 function commitBasket() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)));

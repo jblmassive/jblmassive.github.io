@@ -1,7 +1,7 @@
 // Keep the imported module on the same deployment revision as this script.
 const basketUrl = new URL('./basket.js', import.meta.url);
 basketUrl.search = new URL(import.meta.url).search;
-const { equipmentSelection, equipmentReview, hireDetails, validateHireDates, resetHireDates } = await import(basketUrl);
+const { equipmentSelection, equipmentReview, hireDetails, validateHireDates, resetHireDates, clearBasket } = await import(basketUrl);
 const pricingUrl = new URL('./hire-pricing.js', import.meta.url);
 pricingUrl.search = new URL(import.meta.url).search;
 const { displayDate } = await import(pricingUrl);
@@ -330,6 +330,7 @@ form.addEventListener('submit', async (event) => {
     }
     form.reset();
     resetHireDates();
+    clearBasket();
     syncDateField();
     updateDraft(null);
     activate(3);
