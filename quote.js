@@ -98,6 +98,9 @@ let reference;
 let lastPayload;
 
 function showDetails() {
+  if (!eventDate.value && !dateUnconfirmed.checked) {
+    eventDate.value = hireDetails()['First hire day'] || '';
+  }
   groups.forEach((group) => { group.hidden = false; });
   next.hidden = false;
   review.hidden = true;
@@ -152,7 +155,7 @@ document.addEventListener('click', (event) => {
   }
 });
 reviewButton.addEventListener('click', () => {
-  if (form.reportValidity()) {
+  if (form.reportValidity() && validateHireDates(true)) {
     status.textContent = '';
     location.hash = 'review';
   }
@@ -178,7 +181,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   if (!validateHireDates()) {
-    history.replaceState(null, '', '#equipment-basket');
+    history.replaceState(null, '', '#quote');
     showStepFromHash(false);
     validateHireDates(true);
     return;

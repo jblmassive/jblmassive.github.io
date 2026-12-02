@@ -36,10 +36,14 @@ const total = document.querySelector('#basket-total');
 const unpriced = document.querySelector('#basket-unpriced');
 const jump = document.querySelector('#basket-jump');
 
-const firstDay = document.querySelector('#hire-start');
-const lastDay = document.querySelector('#hire-end');
-const overnight = document.querySelector('#hire-overnight');
-const dateNote = document.querySelector('#hire-date-note');
+const hireControls = [...document.querySelectorAll('.basket-hire-dates')].map(panel => ({
+  panel,
+  firstDay: panel.querySelector('[data-hire-start]'),
+  lastDay: panel.querySelector('[data-hire-end]'),
+  overnight: panel.querySelector('[data-hire-overnight]'),
+  dateNote: panel.querySelector('[data-hire-date-note]')
+}));
+const { firstDay, lastDay, overnight } = hireControls[0];
 const hireSummary = document.querySelector('#basket-hire-note');
 const hireStorageKey = 'jbl-hire-dates';
 let draggedId;
@@ -50,7 +54,9 @@ try {
     firstDay.value = saved.first;
     lastDay.value = saved.last;
     overnight.value = saved.overnight;
-    if (firstDay.value || lastDay.value) firstDay.closest('details').open = true;
+    if (firstDay.value || lastDay.value) {
+      for (const { panel } of hireControls) panel.open = true;
+    }
   }
 } catch {
   // Dates remain editable when session storage is unavailable.
@@ -67,10 +73,13 @@ export function hireDetails() {
 
 export function validateHireDates(focus = false) {
   const valid = hireDays(firstDay.value, lastDay.value) !== null;
-  dateNote.textContent = valid ? '' : 'Enter both hire days in order, up to 366 days apart.';
+  for (const { dateNote } of hireControls) {
+    dateNote.textContent = valid ? '' : 'Enter both hire days in order, for a hire of no more than 366 days.';
+  }
   if (!valid && focus) {
-    firstDay.closest('details').open = true;
-    (firstDay.value ? lastDay : firstDay).focus();
+    const visible = hireControls.find(({ panel }) => !panel.closest('[hidden]')) ?? hireControls[0];
+    visible.panel.open = true;
+    (visible.firstDay.value ? visible.lastDay : visible.firstDay).focus();
   }
   return valid;
 }
@@ -79,7 +88,16 @@ function currentDays() {
   return hireDays(firstDay.value, lastDay.value) ?? 1;
 }
 
+function syncHireControls() {
+  for (const controls of hireControls.slice(1)) {
+    controls.firstDay.value = firstDay.value;
+    controls.lastDay.value = lastDay.value;
+    controls.overnight.value = overnight.value;
+  }
+}
+
 function updateHireDates() {
+  syncHireControls();
   try {
     sessionStorage.setItem(hireStorageKey, JSON.stringify({
       first: firstDay.value, last: lastDay.value, overnight: overnight.value
@@ -90,7 +108,18 @@ function updateHireDates() {
   validateHireDates();
   renderBasket();
 }
-for (const field of [firstDay, lastDay, overnight]) field.addEventListener('input', updateHireDates);
+syncHireControls();
+for (const controls of hireControls) {
+  for (const key of ['firstDay', 'lastDay', 'overnight']) {
+    controls[key].addEventListener('input', () => {
+      hireControls[0][key].value = controls[key].value;
+      updateHireDates();
+      if (firstDay.value || lastDay.value) {
+        for (const { panel } of hireControls) panel.open = true;
+      }
+    });
+  }
+}
 
 export function resetHireDates() {
   firstDay.value = lastDay.value = '';
