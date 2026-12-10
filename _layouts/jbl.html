@@ -8,12 +8,14 @@
 <meta property="og:site_name" content="Jungle Book Legion">
 <meta property="og:title" content="{{ page.title | escape }}">
 <meta property="og:description" content="{{ page.description | escape }}">
-<meta property="og:image" content="https://www.junglebooklegion.com/imgs/jbl-link-preview.jpg">
+{% assign share_image = page.share_image | default: '/imgs/jbl-link-preview.jpg' %}
+<meta property="og:image" content="https://www.junglebooklegion.com{{ share_image }}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jungle Book Legion logo on black">
+<meta property="og:image:alt" content="{{ page.share_image_alt | default: 'Jungle Book Legion logo on black' | escape }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.junglebooklegion.com{{ share_image }}">
 <title>{{ page.title | escape }}</title>
 <link rel="icon" type="image/png" href="/jbl-logo.png">
 <link rel="stylesheet" href="/style.css?v={{ site.github.build_revision | default: "local" }}">
