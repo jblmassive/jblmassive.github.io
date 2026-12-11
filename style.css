@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line)}
 .featured-event-details{align-self:center;padding:clamp(1rem,3vw,2rem) clamp(1rem,3vw,2rem) clamp(1rem,3vw,2rem) 0}
 .featured-event-kicker{color:var(--blue);font-family:monospace;text-transform:uppercase;letter-spacing:.08em}
 .featured-event-details time{display:block;margin-top:.75rem;color:var(--blue)}
-.featured-event-details h3{margin-top:.6rem}
+.featured-event-details h3{margin-top:.6rem;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.1}
 .featured-event-details p{margin-top:.65rem}
 .event-more{margin-top:1rem}
 @media(max-width:650px){
