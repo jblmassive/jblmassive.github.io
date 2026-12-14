@@ -232,6 +232,31 @@ footer{border-top:1px solid var(--line)}
   .top nav > a::after{inset-inline:.35rem}
 }
 
+@media(max-width:650px){
+  .top nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top nav > a{min-width:0;padding-inline:.2rem;text-align:center}
+}
+
+/* Shop preview */
+.shop-intro{padding-bottom:clamp(2rem,5vw,4rem)}
+.shop-intro .eyebrow{margin-bottom:.7rem}
+.shop-status{display:inline-block;margin-top:1.3rem;padding:.35rem .65rem;border:1px solid var(--yellow);color:var(--yellow);font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.shop-lead{max-width:42rem;margin-top:1.25rem;color:var(--text);font-size:clamp(1.15rem,2vw,1.5rem)}
+.shop-section{margin-block:clamp(2rem,5vw,4rem)}
+.shop-section-heading{display:flex;align-items:end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.shop-section-heading p{max-width:28rem}
+.shop-kit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
+.shop-kit{min-height:13rem;padding:1.4rem;border:1px solid var(--blue);border-left:4px solid var(--yellow)}
+.shop-kit-number{display:block;color:var(--blue);font:700 .9rem/1 monospace;letter-spacing:.08em}
+.shop-kit h3{margin-top:1.35rem;font-size:clamp(1.2rem,2vw,1.6rem)}
+.shop-kit p{margin-top:.65rem}
+.shop-kit-note{margin-top:1rem;font-size:.95rem}
+.shop-contact{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:clamp(3rem,6vw,5rem);padding:clamp(1.25rem,3vw,2rem);border:1px solid var(--line)}
+.shop-contact h2{font-size:clamp(1.6rem,3vw,2.6rem)}
+.shop-contact p{margin-top:.7rem}
+.shop-contact .button{flex:none}
+@media(max-width:760px){.shop-kit-grid{grid-template-columns:1fr}.shop-kit{min-height:0}.shop-contact{align-items:start;flex-direction:column}}
+
 .catalogue-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(17rem,1fr);gap:1.25rem;margin-top:1.25rem;align-items:start}
 .hire-category,.equipment-basket{border:1px solid var(--line);background:var(--bg)}
 .hire-category + .hire-category{margin-top:.65rem}
