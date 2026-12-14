@@ -154,7 +154,9 @@ footer{border-top:1px solid var(--line)}
   background:var(--blue);
 }
 .section-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
-.route-grid,.release-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.route-grid,.release-grid{display:grid;gap:1rem}
+.route-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.release-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .route-grid{margin-block:2rem 3rem}
 .route-card,.release-card,.event-flyer{display:block;border:1px solid var(--blue)}
 .route-card{height:100%;padding:1.25rem}
@@ -176,6 +178,7 @@ footer{border-top:1px solid var(--line)}
 .featured-event-details h3{margin-top:.6rem;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.1}
 .featured-event-details p{margin-top:.65rem}
 .event-more{margin-top:1rem}
+@media(max-width:900px) and (min-width:651px){.route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
   .route-grid,.past-grid,.hire-grid{grid-template-columns:1fr}
   .release-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
